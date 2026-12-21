@@ -152,13 +152,32 @@ input[type="file"]{padding:8px;min-height:0;font-size:14px}
   radial-gradient(circle at 52% 24%,rgba(242,220,143,.5) 0 1.5px,transparent 2.5px),
   radial-gradient(circle at 90% 58%,rgba(242,220,143,.55) 0 2px,transparent 3px)}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(242,220,143,.08) 54%,transparent 66%)}
-.hgrid{display:grid;gap:18px;align-items:center}
+.hgrid{display:grid;gap:18px;align-items:center;position:relative;z-index:1}
 .hero h1{font:600 clamp(46px,12vw,96px)/.95 var(--f-display);letter-spacing:.03em;text-transform:uppercase;max-width:9ch;text-wrap:balance;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
 .hsub{font:500 clamp(22px,5vw,34px)/1.15 var(--f-display);color:#F2DC8F;margin-top:12px}
 .hlead{max-width:42ch;opacity:.8;font-size:16px;margin-top:10px}
 .hcta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
-.stage{width:100%;max-width:470px;margin:0 auto}
-.stage svg{display:block;width:100%;height:auto}
+.stage{position:relative;width:100%;max-width:600px;margin:0 auto;animation:float 8s ease-in-out 1.6s infinite}
+.stagea{perspective:1100px}
+.stagein{position:relative;aspect-ratio:1760/1520;overflow:hidden;border-radius:0;transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform .35s ease-out;will-change:transform;-webkit-mask-image:radial-gradient(ellipse closest-side at 50% 50%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse closest-side at 50% 50%,#000 78%,transparent 100%)}
+.stagein img,.stagein svg{display:block;width:100%;height:100%;object-fit:cover}
+.stagein::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,236,176,.20) 50%,transparent 62%);transform:translateX(-130%);animation:sweep 7s ease-in-out 2.4s infinite;mix-blend-mode:screen;pointer-events:none}
+.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes sweep{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes stageIn{from{opacity:0;transform:translateX(34px) scale(1.07);filter:blur(14px)}to{opacity:1;transform:none;filter:none}}
+@keyframes heroUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes shimmer{to{background-position:200% 0}}
+@keyframes glow{0%,100%{box-shadow:0 6px 18px rgba(212,175,55,.22)}50%{box-shadow:0 8px 34px rgba(242,220,143,.55)}}
+.hero.play .stagea{animation:stageIn 1.3s cubic-bezier(.2,.8,.2,1) .15s both}
+.hero.play .htext>*{animation:heroUp .95s cubic-bezier(.2,.8,.2,1) both}
+.hero.play .htext>:nth-child(2){animation-delay:.16s}
+.hero.play .htext>:nth-child(3){animation-delay:.28s}
+.hero.play .htext>:nth-child(4){animation-delay:.4s}
+.hero.play .htext>h1{animation:heroUp .95s cubic-bezier(.2,.8,.2,1) .04s both,shimmer 7s linear 1.4s infinite}
+.hero .htext>h1{background-image:linear-gradient(110deg,#A5821F 0%,#F2DC8F 25%,#D4AF37 50%,#F2DC8F 75%,#A5821F 100%);background-size:200% 100%}
+.hero:not(.play) .htext>h1{animation:shimmer 7s linear infinite}
+.hcta .btn.primary{animation:glow 3.4s ease-in-out 2.4s infinite}
 @media (min-width:900px){
   .hero{padding:60px 0 54px}
   .hgrid{grid-template-columns:1.05fr .95fr;gap:36px}
@@ -210,11 +229,33 @@ h2.sec::after{content:"";display:block;width:54px;height:2px;background:var(--go
 .addtxt{display:none}
 @media (min-width:720px){.addbtn{width:auto;padding:0 16px !important}.addtxt{display:inline}}
 .empty{display:grid;gap:12px;justify-items:start;padding:30px 0}
-.reveal{opacity:1}
-@supports (animation-timeline:view()){
-  .reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
-}
-@keyframes rise{from{opacity:.3;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* scroll reveals: visible by default, animate in the first time they enter the screen */
+.rv.go{animation:rvUp .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+@keyframes rvUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+h2.sec::after{transform-origin:left}
+h2.sec.go::after{animation:grow .9s cubic-bezier(.2,.8,.2,1) .25s both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.ti.go svg{animation:iconPop .7s cubic-bezier(.3,1.6,.5,1) .2s both}
+@keyframes iconPop{from{transform:scale(.4) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.hdr{transition:box-shadow .3s ease}
+.hdr.scrolled{box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.brand svg{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.brand:hover svg{transform:rotate(-10deg) scale(1.12)}
+.cdw svg{animation:tick 2s ease-in-out infinite}
+@keyframes tick{50%{transform:scale(1.25)}}
+.cimg img{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.card:hover .cimg img{transform:scale(1.07)}
+.tag{overflow:hidden}
+.tag::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);transform:translateX(-130%);animation:tagshine 4.5s ease-in-out infinite}
+@keyframes tagshine{0%,60%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.btn.primary{position:relative;overflow:hidden}
+.btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-130%);pointer-events:none}
+.btn.primary:hover::after{transform:translateX(130%);transition:transform .75s ease}
+.pill{transition:background .25s,color .25s,border-color .25s,transform .2s}
+.pill:active{transform:scale(.94)}
+.fly{position:fixed;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--gold-grad);box-shadow:0 0 16px rgba(242,220,143,.9);z-index:300;pointer-events:none}
+.gmain img.swap{animation:swapimg .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes swapimg{from{opacity:.3;transform:scale(1.04)}to{opacity:1;transform:none}}
 footer.ft{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--muted);font-size:14px;background:var(--surface)}
 footer.ft .wrap{display:grid;gap:8px}
 footer.ft b{font:600 24px var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--gold-text)}
@@ -531,10 +572,17 @@ const SEED=[
  {id:'p7',name:'Aviator Shades',category:'Accessories',price:12500,stock:12,desc:'Polarised lenses with UV400 protection in a lightweight metal frame. Hard case included.',specs:'Polarised lenses\nUV400 protection\nLightweight metal frame\nHard case and cloth included\nLens width: 58 mm\nFrame colour: Gold',images:[],art:['shades','#2C2417','#0D0A06'],discType:'none',discValue:0},
  {id:'p8',name:'Slim Card Wallet',category:'Accessories',price:6200,stock:20,desc:'A full-grain leather wallet with six card slots and a cash sleeve. Slim enough for a front pocket.',specs:'Six card slots and a cash sleeve\nSlim front-pocket shape\nMaterial: Full-grain leather\nSize: 10 x 7.5 cm\nColour: Black',images:[],art:['wallet','#1B1B20','#08080A'],discType:'flat',discValue:700}
 ];
+/* Real catalogue. These are added to the front of the shop, also for visitors whose browser already holds older saved data. */
+const REAL=[
+ {id:'hump-buck-dual',name:'Hump Buck Dual Time',category:'Watches',price:3999,stock:5,desc:'Original Hump Buck dual time watch with analog hands and a digital display on one square dial. Water resistant, best quality, steel bracelet. Limited stock. Available in black, silver and gold.',specs:'Original Hump Buck\nDual time: analog and digital display\nWater resistant\nStrap: Steel bracelet\nCase: Square\nColours: Black, silver, gold\nQuality: Best quality',image:'products/hump-buck-1.webp',images:['products/hump-buck-2.webp','products/hump-buck-3.webp','products/hump-buck-4.webp'],discType:'none',discValue:0},
+ {id:'rado-sc-square',name:'Rado Second Copy Square',category:'Watches',price:3800,stock:5,desc:'Rado second copy square watch with a steel bracelet. Quartz movement, working date and a butterfly master lock. Great quality and finishing. Available in several dial colours: silver, black, green, blue, grey and white.',specs:'Rado (second copy)\nMovement: Quartz\nDate: Working\nClasp: Butterfly master lock\nStrap: Steel bracelet\nCase: Square\nDial colours: Silver, black, green, blue, grey, white\nFinishing: Great quality',image:'products/rado-second-copy-1.webp',images:['products/rado-second-copy-2.webp','products/rado-second-copy-3.webp','products/rado-second-copy-4.webp','products/rado-second-copy-5.webp','products/rado-second-copy-6.webp','products/rado-second-copy-7.webp'],discType:'none',discValue:0},
+ {id:'skmei-2284-tt',name:'SKMEI 2284 Two-Tone',category:'Watches',price:5500,stock:10,desc:'Original SKMEI model 2284 with dual time and world time. Analog hands and a digital display on one dial, on a silver and gold two-tone steel chain.',specs:'Original SKMEI\nDual time: analog and digital display\nWorld time\nBrand: SKMEI\nModel: 2284\nStrap: Steel chain\nColour: Silver and gold two-tone, white dial',image:'products/skmei-2284-two-tone.webp',images:[],discType:'none',discValue:0},
+ {id:'skmei-2284-gd',name:'SKMEI 2284 Gold',category:'Watches',price:5500,stock:10,desc:'Original SKMEI model 2284 with dual time and world time. Analog hands and a digital display on one dial, on a full gold steel chain.',specs:'Original SKMEI\nDual time: analog and digital display\nWorld time\nBrand: SKMEI\nModel: 2284\nStrap: Steel chain\nColour: Full gold, dark dial',image:'products/skmei-2284-gold.webp',images:[],discType:'none',discValue:0}
+];
 function defaults(){
   return {v:1,
     settings:{title:'Talha Store',saleActive:true,salePercent:10,saleText:'Winter sale: 10% off every piece',saleEnds:Date.now()+3*864e5,shipNote:'Delivery across Pakistan. Order confirmation on WhatsApp.',contactNumber:'',deliveryNote:'Delivery across Pakistan in 3 to 5 working days. We confirm your order and delivery details on WhatsApp.',returnNote:'Returns accepted within 7 days if the item is unused and in its original packaging.',payMethod:'Easypaisa',payHolder:'Talha Store',payNumber:'0300 0000000'},
-    products:SEED.map(p=>({...p})),users:[],session:null,cart:[],orders:[]};
+    products:[...REAL,...SEED].map(p=>({...p})),removed:[],users:[],session:null,cart:[],orders:[]};
 }
 
 /* ---------- persistence adapter ---------- */
@@ -552,6 +600,8 @@ let S=(function(){
     const sd=SEED.find(x=>x.id===p.id);
     return {...{images:[],specs:sd?sd.specs:''},...p};
   });
+  st.removed=st.removed||[];                         /* real products the admin deleted stay deleted */
+  REAL.slice().reverse().forEach(r=>{if(!st.products.some(p=>p.id===r.id)&&!st.removed.includes(r.id))st.products.unshift({...r})});
   return st;
 })();
 let warned=false;
@@ -690,6 +740,7 @@ function paintRoute(){
   if(r.name==='home'){home.hidden=false;pg.hidden=true;pg.innerHTML='';return}
   home.hidden=true;pg.hidden=false;
   pg.innerHTML=r.name==='product'?productPage(r.id):checkoutPage();
+  observeReveals(pg);
   const p=r.name==='product'?byId(r.id):null;
   if(p&&p.stock>0)document.body.classList.add('hasbar');
 }
@@ -714,7 +765,7 @@ function renderHeader(){
       <div class="srow${U.searchOpen?' open':''}"><input id="q" type="search" placeholder="Search ${esc(ph)}" value="${esc(U.q)}" autocomplete="off" aria-label="Search products">${ic('search',18)}</div>
       <nav class="mnav" aria-label="Main"><button data-act="home">Home</button><button data-act="shop-now">Shop</button><button data-act="account">Track order</button>${s.contactNumber?'<button data-act="contact">Contact</button>':''}</nav>
       <div class="hact">
-        ${ses&&ses.isAdmin?`<button class="btn sm ghost adm" data-act="admin-open" aria-label="Admin dashboard">${ic('shield',16)}<span>Admin</span></button>`:''}
+        
         <button class="ib sbtn" data-act="search-toggle" aria-label="Search" aria-expanded="${U.searchOpen}">${ic('search')}</button>
         <button class="ib acct" data-act="account" aria-label="${ses?'Account':'Log in or sign up'}">${ic('user')}<span class="an">${ses?esc(ses.name.split(' ')[0]):'Login'}</span></button>
         <button class="ib" data-act="cart-open" aria-label="Open bag, ${n} item${n===1?'':'s'}">${ic('bag')}${n?`<span class="badge${U.bump?' bump':''}">${n}</span>`:''}</button>
@@ -771,29 +822,32 @@ function heroArt(){
   </svg>`;
 }
 function renderHome(){
+  const play=!U.heroPlayed;U.heroPlayed=true;
   const s=S.settings,cs=cats().slice(1),yr=new Date().getFullYear(),lead=cs.slice(0,3);
   const sub=lead.length?'Luxury '+(lead.length>1?lead.slice(0,-1).join(', ')+' & '+lead[lead.length-1]:lead[0]):'Luxury essentials';
   const trust=[['truck','Nationwide delivery','Straight to your door'],['shield','Carefully selected','Every piece checked'],['gift','Gift ready','Presented with care'],['tag','Easy payment','Pay with '+s.payMethod]];
   $('#home').innerHTML=`
-  <section class="hero"><div class="wrap hgrid">
+  <section class="hero${play?' play':''}"><canvas class="dust" id="dust" aria-hidden="true"></canvas><div class="wrap hgrid">
     <div class="htext">
       <h1>${esc(s.title)}</h1>
       <p class="hsub">${esc(sub)}</p>
       <p class="hlead">Handpicked pieces, delivered to your door. Pay with ${esc(s.payMethod)} and get your confirmation on WhatsApp.</p>
       <div class="hcta"><button class="btn primary lg" data-act="shop-now">Shop now</button>${cs.slice(0,2).map(c=>`<button class="btn ghostgold lg" data-act="cat-go" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     </div>
-    <div class="stage">${heroArt()}</div>
+    <div class="stage"><div class="stagea"><div class="stagein"><img src="hero-watches.webp" width="1760" height="1520" alt="Three luxury watches in gold and black on dark stone, lit by golden light" fetchpriority="high" decoding="async" data-hero="1"></div></div></div>
   </div></section>
-  <section class="trust"><div class="wrap tgrid">${trust.map(t=>`<div class="ti">${ic(t[0],28)}<div><b>${esc(t[1])}</b><small>${esc(t[2])}</small></div></div>`).join('')}</div></section>
-  ${cs.length?`<section class="wrap coll"><h2 class="sec">Collections</h2><div class="ctiles">${cs.slice(0,4).map(c=>{
+  <section class="trust"><div class="wrap tgrid">${trust.map(t=>`<div class="ti rv">${ic(t[0],28)}<div><b>${esc(t[1])}</b><small>${esc(t[2])}</small></div></div>`).join('')}</div></section>
+  ${cs.length?`<section class="wrap coll"><h2 class="sec rv">Collections</h2><div class="ctiles">${cs.slice(0,4).map(c=>{
     const ps=S.products.filter(p=>p.category===c);
-    return `<button class="ctile reveal" data-act="cat-go" data-cat="${esc(c)}" aria-label="Browse ${esc(c)}"><img src="${imgSrc(ps[0])}" data-pid="${ps[0].id}" alt="" loading="lazy"><span><b>${esc(c)}</b><small>${ps.length} piece${ps.length===1?'':'s'}</small></span></button>`}).join('')}</div></section>`:''}
+    return `<button class="ctile rv" data-act="cat-go" data-cat="${esc(c)}" aria-label="Browse ${esc(c)}"><img src="${imgSrc(ps[0])}" data-pid="${ps[0].id}" alt="" loading="lazy"><span><b>${esc(c)}</b><small>${ps.length} piece${ps.length===1?'':'s'}</small></span></button>`}).join('')}</div></section>`:''}
   <section class="wrap shop" id="shop">
-    <div class="shophead"><h2 class="sec" id="shoptitle"></h2><span class="muted small" id="count"></span></div>
+    <div class="shophead"><h2 class="sec rv" id="shoptitle"></h2><span class="muted small" id="count"></span></div>
     <div class="grid" id="grid"></div>
   </section>
   <footer class="ft" id="contact"><div class="wrap"><b>${esc(s.title)}</b><span>Pay with ${esc(s.payMethod)} at checkout. We confirm every order on WhatsApp.</span>${s.contactNumber?`<span>Contact us on WhatsApp: <a href="https://wa.me/${waDigits(s.contactNumber)}" target="_blank" rel="noopener noreferrer">${esc(s.contactNumber)}</a></span>`:''}<span>&copy; ${yr} ${esc(s.title)}</span></div></footer>`;
   renderGrid();
+  observeReveals($('#home'));startDust();bindParallax();
+  if(play)setTimeout(()=>{const h=$('#home .hero');if(h)h.classList.remove('play')},2600);   /* entrance plays once, not on every return to the home page */
 }
 function filtered(){
   const q=U.q.trim().toLowerCase();
@@ -801,7 +855,7 @@ function filtered(){
 }
 function cardHTML(p){
   const pr=price(p),out=p.stock<1;
-  return `<article class="card reveal">
+  return `<article class="card rv">
     <button class="cimg" data-act="open-product" data-id="${p.id}" aria-label="View ${esc(p.name)}"><img src="${imgSrc(p)}" data-pid="${p.id}" alt="${esc(p.name)}" loading="lazy">${pr.pct>0?`<span class="tag">&minus;${pr.pct}%</span>`:''}${out?'<span class="soldtag">Sold out</span>':''}</button>
     <div class="cbody">
       <span class="ccat">${esc(p.category)}</span>
@@ -818,6 +872,7 @@ function renderGrid(){
   $('#shoptitle').textContent=U.cat==='All'?'All pieces':U.cat;
   $('#count').textContent=`${list.length} item${list.length===1?'':'s'}`;
   g.innerHTML=list.length?list.map(cardHTML).join(''):`<div class="empty" style="grid-column:1/-1"><h3 class="sec">Nothing matches${U.q?` &ldquo;${esc(U.q)}&rdquo;`:''}</h3><p class="muted">Try a different word or browse every collection.</p><button class="btn ghost" data-act="clear-filters">Show everything</button></div>`;
+  observeReveals(g);
 }
 let cdWasLive=null;
 function renderAll(){
@@ -866,13 +921,13 @@ function productPage(id){
       <div class="buyrow"><div><span class="lbl">Quantity</span><div class="qty" style="margin-top:6px"><button data-act="pq-dec" aria-label="Decrease quantity" ${q<=1?'disabled':''}>${ic('minus',18)}</button><span class="js-q" aria-live="polite">${q}</span><button data-act="pq-inc" aria-label="Increase quantity" ${q>=p.stock?'disabled':''}>${ic('plus',18)}</button></div></div>
         <div class="totalline"><small>Total</small><b class="js-total">${total}</b></div></div>
       <div class="actions"><button class="btn ghost lg grow" data-act="add-pq">Add to cart</button><button class="btn primary lg grow" data-act="buy-pq">Buy now</button></div>`}
-      <div class="dsec"><h2>Description</h2><p class="pdesc">${esc(p.desc||'No description yet.')}</p></div>
-      ${sp.hi.length?`<div class="dsec"><h2>Highlights</h2><ul class="hl">${sp.hi.map(h=>`<li>${ic('check',16)}<span>${esc(h)}</span></li>`).join('')}</ul></div>`:''}
-      ${sp.sp.length?`<div class="dsec"><h2>Specifications</h2><table class="spec"><tbody>${sp.sp.map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>`:''}
-      <div class="dr"><div class="drc">${ic('truck',22)}<div><b>Delivery</b><span>${esc(s.deliveryNote)}</span></div></div><div class="drc">${ic('ret',22)}<div><b>Returns</b><span>${esc(s.returnNote)}</span></div></div></div>
+      <div class="dsec rv"><h2>Description</h2><p class="pdesc">${esc(p.desc||'No description yet.')}</p></div>
+      ${sp.hi.length?`<div class="dsec rv"><h2>Highlights</h2><ul class="hl">${sp.hi.map(h=>`<li>${ic('check',16)}<span>${esc(h)}</span></li>`).join('')}</ul></div>`:''}
+      ${sp.sp.length?`<div class="dsec rv"><h2>Specifications</h2><table class="spec"><tbody>${sp.sp.map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>`:''}
+      <div class="dr"><div class="drc rv">${ic('truck',22)}<div><b>Delivery</b><span>${esc(s.deliveryNote)}</span></div></div><div class="drc rv">${ic('ret',22)}<div><b>Returns</b><span>${esc(s.returnNote)}</span></div></div></div>
     </div>
   </div>
-  ${rel.length?`<section class="related"><h2 class="sec">More from ${esc(p.category)}</h2><div class="grid" style="margin-top:18px">${rel.map(cardHTML).join('')}</div></section>`:''}
+  ${rel.length?`<section class="related"><h2 class="sec rv">More from ${esc(p.category)}</h2><div class="grid" style="margin-top:18px">${rel.map(cardHTML).join('')}</div></section>`:''}
   </div>
   ${out?'':`<div class="stickybar"><div class="totalline"><small>Total</small><b class="js-total">${total}</b></div><button class="btn ghost" data-act="add-pq">Add to cart</button><button class="btn primary" data-act="buy-pq">Buy now</button></div>`}`;
 }
@@ -1118,12 +1173,12 @@ const PANES={
 };
 
 /* ---------- actions ---------- */
-function addToCart(id,qty){
+function addToCart(id,qty,from){
   const p=byId(id);if(!p||p.stock<1){toast('This item is sold out');return}
   let l=S.cart.find(c=>c.id===id);
   if(!l){l={id,qty:0};S.cart.push(l)}
   if(l.qty+qty>p.stock){l.qty=p.stock;toast(`Only ${p.stock} in stock`)}else{l.qty+=qty;toast('Added to bag')}
-  U.bump=true;afterChange();
+  U.bump=true;afterChange();flyToCart(from);
 }
 function setQty(id,delta){
   const l=S.cart.find(c=>c.id===id),p=byId(id);if(!l||!p)return;
@@ -1147,15 +1202,15 @@ const ACT={
   if(U.searchOpen){const q=$('#q');if(q)q.focus()}
  },
  'open-product'(el){nav('product-'+el.dataset.id)},
- add(el){addToCart(el.dataset.id,1)},
- 'add-pq'(){if(U.route.name==='product')addToCart(U.route.id,clampQ(byId(U.route.id)||{stock:1}))},
+ add(el){addToCart(el.dataset.id,1,el)},
+ 'add-pq'(el){if(U.route.name==='product')addToCart(U.route.id,clampQ(byId(U.route.id)||{stock:1}),el)},
  'buy-pq'(){if(U.route.name==='product')buyNow(U.route.id,clampQ(byId(U.route.id)||{stock:1}))},
  'pq-inc'(){const p=byId(U.route.id);if(p){U.pq=Math.min(p.stock,clampQ(p)+1);updateBuy()}},
  'pq-dec'(){const p=byId(U.route.id);if(p){U.pq=Math.max(1,clampQ(p)-1);updateBuy()}},
  thumb(el){
   const p=byId(U.route.id);if(!p)return;
   const imgs=galleryOf(p),i=+el.dataset.i;U.gi=i;
-  const m=$('#gmain');if(m){delete m.dataset.fb;m.src=imgs[i]}
+  const m=$('#gmain');if(m){delete m.dataset.fb;m.src=imgs[i];m.classList.remove('swap');void m.offsetWidth;m.classList.add('swap')}
   document.querySelectorAll('.thumb').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
  },
  'cart-open'(){openLayer('cart','drawer',cartLayer,{live:true})},
@@ -1179,7 +1234,7 @@ const ACT={
   setTimeout(()=>{if(U.confirm===id){U.confirm=null;refresh('admin')}},4000);
  },
  'prod-del'(el){
-  const id=el.dataset.id;S.products=S.products.filter(p=>p.id!==id);S.cart=S.cart.filter(c=>c.id!==id);
+  const id=el.dataset.id;S.products=S.products.filter(p=>p.id!==id);S.cart=S.cart.filter(c=>c.id!==id);S.removed=(S.removed||[]).concat(id);
   U.confirm=null;if(U.editing===id)U.editing=null;save();
   if(U.route.name==='product'&&U.route.id===id){layers.forEach(l=>{if(l.key!=='admin')closeLayer(l.key)});}
   renderAll();refresh('admin');toast('Product deleted');
@@ -1256,7 +1311,8 @@ const FORMS={
   if(!(stock>=0)||fd.get('stock')===''){setErr('proderr','Enter the stock quantity (0 or more).');return}
   if(pct<0||pct>90){setErr('proderr','Discount must be between 0 and 90 percent.');return}
   const url=g('imageUrl');
-  if(url&&!/^https?:\/\//i.test(url)){setErr('proderr','The main image URL must start with http:// or https://');return}
+  const ex0=U.editing==='new'?null:byId(U.editing);
+  if(url&&!(ex0&&ex0.image===url)&&!/^https?:\/\//i.test(url)){setErr('proderr','The main image URL must start with http:// or https://');return}
   const gallery=String(fd.get('gallery')||'').split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
   if(gallery.some(x=>!/^https?:\/\//i.test(x))){setErr('proderr','Every gallery image URL must start with http:// or https://');return}
   const existing=U.editing==='new'?null:byId(U.editing);
@@ -1315,6 +1371,74 @@ function fileToThumb(file,max){
   });
 }
 
+/* ---------- motion helpers (transform and opacity only, skipped for reduced motion) ---------- */
+let revealIO=null;
+function observeReveals(root){
+  if(!('IntersectionObserver' in window))return;
+  if(!revealIO)revealIO=new IntersectionObserver(es=>{
+    let i=0;
+    es.forEach(e=>{if(!e.isIntersecting)return;e.target.style.setProperty('--d',Math.min(i++,6)*70+'ms');e.target.classList.add('go');revealIO.unobserve(e.target)});
+  },{threshold:.08,rootMargin:'0px 0px -6% 0px'});
+  (root||document).querySelectorAll('.rv:not(.go)').forEach(n=>revealIO.observe(n));
+}
+function flyToCart(from){
+  if(reduced()||!from||!from.getBoundingClientRect||!from.animate)return;
+  const t=document.querySelector('[data-act="cart-open"]');if(!t)return;
+  const a=from.getBoundingClientRect(),b=t.getBoundingClientRect(),d=document.createElement('div');
+  d.className='fly';document.body.appendChild(d);
+  const x0=a.left+a.width/2-8,y0=a.top+a.height/2-8,x1=b.left+b.width/2-8,y1=b.top+b.height/2-8;
+  const an=d.animate([
+    {transform:`translate(${x0}px,${y0}px) scale(1)`,opacity:1},
+    {transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-70}px) scale(1.15)`,opacity:1,offset:.5},
+    {transform:`translate(${x1}px,${y1}px) scale(.3)`,opacity:.9}
+  ],{duration:720,easing:'cubic-bezier(.4,0,.2,1)'});
+  an.onfinish=an.oncancel=()=>d.remove();
+}
+let dustState=null;
+function startDust(){
+  if(dustState){dustState.stop();dustState=null}
+  const cv=$('#dust');if(!cv||reduced()||!cv.getContext)return;
+  const g=cv.getContext('2d');let w=1,h=1,ps=[],raf=0,run=false;
+  const size=()=>{
+    const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+    w=cv.width=Math.max(1,Math.round(r.width*d));h=cv.height=Math.max(1,Math.round(r.height*d));
+    ps=Array.from({length:Math.round(Math.min(70,r.width/14))},()=>({x:Math.random()*w,y:Math.random()*h,r:(.6+Math.random()*1.7)*d,vy:(.12+Math.random()*.38)*d,vx:(Math.random()-.5)*.2*d,ph:Math.random()*6.28,sp:.6+Math.random()*1.4}));
+  };
+  const tick=t=>{
+    g.clearRect(0,0,w,h);
+    for(const p of ps){
+      p.y-=p.vy;p.x+=p.vx+Math.sin(t/1800+p.ph)*.12;
+      if(p.y<-6){p.y=h+6;p.x=Math.random()*w}
+      g.fillStyle=`rgba(242,220,143,${.2+.6*Math.abs(Math.sin(t/1000*p.sp+p.ph))})`;
+      g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill();
+    }
+    raf=requestAnimationFrame(tick);
+  };
+  size();
+  const io=new IntersectionObserver(es=>{
+    const vis=es[0].isIntersecting;
+    if(vis&&!run){run=true;raf=requestAnimationFrame(tick)}else if(!vis&&run){run=false;cancelAnimationFrame(raf)}
+  });
+  io.observe(cv);window.addEventListener('resize',size);
+  dustState={stop(){run=false;cancelAnimationFrame(raf);io.disconnect();window.removeEventListener('resize',size)}};
+}
+function bindParallax(){
+  const hero=$('#home .hero'),st=$('#home .stagein');if(!hero||!st||reduced())return;
+  let raf=0;
+  hero.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch')return;
+    const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(()=>{st.style.setProperty('--ry',(x*9).toFixed(2)+'deg');st.style.setProperty('--rx',(-y*7).toFixed(2)+'deg')});
+  });
+  hero.addEventListener('pointerleave',()=>{st.style.setProperty('--ry','0deg');st.style.setProperty('--rx','0deg')});
+}
+let scrollTick=false;
+window.addEventListener('scroll',()=>{
+  if(scrollTick)return;scrollTick=true;
+  requestAnimationFrame(()=>{scrollTick=false;const h=$('#hdr');if(h)h.classList.toggle('scrolled',window.scrollY>8)});
+},{passive:true});
+
 /* ---------- wiring (event delegation) ---------- */
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
@@ -1343,6 +1467,7 @@ window.addEventListener('hashchange',route);
 /* if an image fails to load (for example a blocked external URL), swap in generated artwork */
 document.addEventListener('error',e=>{
   const t=e.target;
+  if(t&&t.tagName==='IMG'&&t.dataset.hero&&!t.dataset.fb){t.dataset.fb='1';const st=t.closest('.stagein');if(st)st.innerHTML=heroArt();return}
   if(t&&t.tagName==='IMG'&&t.dataset.pid&&!t.dataset.fb){
     t.dataset.fb='1';const p=byId(t.dataset.pid);if(p)t.src=artFor({...p,image:'',images:[]},0);
   }
