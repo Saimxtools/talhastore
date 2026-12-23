@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Talha Store</title>
 <meta name="claude:search" content="Talha Store is a mobile-first luxury online shop with a black and gold look, priced in Pakistani rupees. Browse watches, fragrance, bags and accessories, open a full product page with gallery, quantity stepper and delivery notes, then sign up or log in to buy. Checkout asks for payment first with a copy-number button, then a full delivery address. A built-in admin panel manages orders, products, discounts, a sale banner, the store title and payment details.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -260,6 +259,10 @@ footer.ft{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--muted
 footer.ft .wrap{display:grid;gap:8px}
 footer.ft b{font:600 24px var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--gold-text)}
 footer.ft a{color:var(--gold-text);font-weight:700}
+footer.ft .dev{margin-top:10px;padding-top:14px;border-top:1px solid var(--line)}
+footer.ft .dev b{font:700 14px var(--f-body);letter-spacing:0;text-transform:none;color:var(--fg)}
+footer.ft .devlink{justify-self:start;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--gold);border-radius:999px;font-size:13px}
+footer.ft .devlink:hover{background:var(--gold-soft,rgba(212,175,55,.14))}
 
 /* dedicated pages */
 .page{padding-top:18px;padding-bottom:40px;animation:pagein .3s ease both}
@@ -275,6 +278,30 @@ footer.ft a{color:var(--gold-text);font-weight:700}
 .gmain{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface-2);aspect-ratio:1;max-width:100%}
 .gmain img{width:100%;height:100%;object-fit:cover}
 .gmain .tag{top:14px;left:14px;font-size:13px;padding:8px 12px}
+
+.v3d{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,#2a2418 0%,#14120e 55%,#0a0908 100%);color:#f3ead2}
+.v3d canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
+.v3d.dragging canvas{cursor:grabbing}
+.v3hint{position:absolute;top:14px;right:14px;font:600 12px/1 var(--f-body);letter-spacing:.04em;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(212,175,55,.35);transition:opacity .5s;pointer-events:none}
+.v3hint span{display:inline-flex;gap:6px;align-items:center}
+.v3d.touched .v3hint{opacity:0}
+.v3ui{position:absolute;left:0;right:0;bottom:0;display:grid;gap:10px;justify-items:center;padding:12px 12px 14px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.v3row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.v3b{font:700 12px/1 var(--f-body);letter-spacing:.04em;color:#f3ead2;background:rgba(0,0,0,.5);border:1px solid rgba(212,175,55,.4);border-radius:999px;padding:10px 14px;min-height:38px;cursor:pointer;transition:background .2s,border-color .2s}
+.v3b:hover,.v3b[aria-pressed="true"]{background:rgba(212,175,55,.22);border-color:#d4af37}
+.v3sw{width:30px;height:30px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.35);padding:0;cursor:pointer;transition:transform .2s,border-color .2s}
+.v3sw[aria-pressed="true"]{border-color:#d4af37;transform:scale(1.15);box-shadow:0 0 0 2px rgba(212,175,55,.35)}
+.stage .hero3d{position:absolute;inset:-4% -2% -2%;background:none;z-index:2;opacity:0;transition:opacity .8s ease}
+.stage .hero3d.ready{opacity:1}
+.stage.on3d .stagein{opacity:0;transition:opacity .6s}
+.hero3d canvas{touch-action:none}
+.hero3d .v3ui{background:none;padding:0 8px 4px;gap:8px}
+.hero3d .v3hint{top:4%;bottom:auto;right:auto;left:50%;transform:translateX(-50%);white-space:nowrap}
+.hero3d .v3b{background:rgba(0,0,0,.55)}
+.t3tag{position:absolute;right:10px;bottom:10px;font:800 11px/1 var(--f-body);letter-spacing:.08em;color:#e9c963;background:rgba(10,9,8,.78);border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:6px 9px;pointer-events:none}
+.thumb.t3d{display:grid;place-content:center;gap:2px;text-align:center;background:linear-gradient(145deg,#2a2418,#0d0c0a);color:#e9c963;font:700 18px/1 var(--f-display)}
+.thumb.t3d small{font:700 9px/1 var(--f-body);letter-spacing:.12em;color:#cdbd8a}
+@media (prefers-reduced-motion:reduce){.v3hint{transition:none}}
 .thumbs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:thin}
 .thumb{flex:none;width:72px;height:72px;border-radius:12px;overflow:hidden;border:2px solid var(--line);padding:0;background:var(--surface-2);cursor:pointer;transition:border-color .2s}
 .thumb[aria-pressed="true"]{border-color:var(--gold)}
@@ -513,6 +540,7 @@ const IC={
  truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2.5 0-4-1-4-2.5S10.500 4 12 8c1.500-4 4-3 4-1.500S14.500 8 12 8"/>',
  tag:'<path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.500" cy="8.500" r="1.300"/>',
+ rotate:'<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',
  timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2.500M9 2h6"/>',
  ret:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'
 };
@@ -574,7 +602,8 @@ const SEED=[
 ];
 /* Real catalogue. These are added to the front of the shop, also for visitors whose browser already holds older saved data. */
 const REAL=[
- {id:'hump-buck-dual',name:'Hump Buck Dual Time',category:'Watches',price:3999,stock:5,desc:'Original Hump Buck dual time watch with analog hands and a digital display on one square dial. Water resistant, best quality, steel bracelet. Limited stock. Available in black, silver and gold.',specs:'Original Hump Buck\nDual time: analog and digital display\nWater resistant\nStrap: Steel bracelet\nCase: Square\nColours: Black, silver, gold\nQuality: Best quality',image:'products/hump-buck-1.webp',images:['products/hump-buck-2.webp','products/hump-buck-3.webp','products/hump-buck-4.webp'],discType:'none',discValue:0},
+ {id:'trending-dual-sq',name:'Trending Dual Time Square',category:'Watches',price:3999,stock:5,desc:'New trending model with dual time: analog hands and a digital display on one square dial. Water resistant, best quality, steel bracelet. Available in silver, grey, black and gold.',specs:'New trending model\nDual time: analog and digital display\nWater resistant\nStrap: Steel bracelet\nCase: Square\nColours: Silver, grey, black, gold\nQuality: Best quality',image:'products/trending-dual-1.webp',images:['products/trending-dual-2.webp','products/trending-dual-3.webp','products/trending-dual-4.webp','products/trending-dual-5.webp'],discType:'none',discValue:0},
+ {id:'hump-buck-dual',name:'Hump Buck Dual Time',category:'Watches',price:3999,stock:5,desc:'Original Hump Buck dual time watch with analog hands and a digital display on one square dial. Water resistant, best quality, steel bracelet. Limited stock. Available in black, silver and gold.',specs:'Original Hump Buck\nDual time: analog and digital display\nWater resistant\nStrap: Steel bracelet\nCase: Square\nColours: Black, silver, gold\nQuality: Best quality',image:'products/hump-buck-4.webp',images:['products/hump-buck-1.webp','products/hump-buck-2.webp','products/hump-buck-3.webp'],discType:'none',discValue:0},
  {id:'rado-sc-square',name:'Rado Second Copy Square',category:'Watches',price:3800,stock:5,desc:'Rado second copy square watch with a steel bracelet. Quartz movement, working date and a butterfly master lock. Great quality and finishing. Available in several dial colours: silver, black, green, blue, grey and white.',specs:'Rado (second copy)\nMovement: Quartz\nDate: Working\nClasp: Butterfly master lock\nStrap: Steel bracelet\nCase: Square\nDial colours: Silver, black, green, blue, grey, white\nFinishing: Great quality',image:'products/rado-second-copy-1.webp',images:['products/rado-second-copy-2.webp','products/rado-second-copy-3.webp','products/rado-second-copy-4.webp','products/rado-second-copy-5.webp','products/rado-second-copy-6.webp','products/rado-second-copy-7.webp'],discType:'none',discValue:0},
  {id:'skmei-2284-tt',name:'SKMEI 2284 Two-Tone',category:'Watches',price:5500,stock:10,desc:'Original SKMEI model 2284 with dual time and world time. Analog hands and a digital display on one dial, on a silver and gold two-tone steel chain.',specs:'Original SKMEI\nDual time: analog and digital display\nWorld time\nBrand: SKMEI\nModel: 2284\nStrap: Steel chain\nColour: Silver and gold two-tone, white dial',image:'products/skmei-2284-two-tone.webp',images:[],discType:'none',discValue:0},
  {id:'skmei-2284-gd',name:'SKMEI 2284 Gold',category:'Watches',price:5500,stock:10,desc:'Original SKMEI model 2284 with dual time and world time. Analog hands and a digital display on one dial, on a full gold steel chain.',specs:'Original SKMEI\nDual time: analog and digital display\nWorld time\nBrand: SKMEI\nModel: 2284\nStrap: Steel chain\nColour: Full gold, dark dial',image:'products/skmei-2284-gold.webp',images:[],discType:'none',discValue:0}
@@ -582,7 +611,7 @@ const REAL=[
 function defaults(){
   return {v:1,
     settings:{title:'Talha Store',saleActive:true,salePercent:10,saleText:'Winter sale: 10% off every piece',saleEnds:Date.now()+3*864e5,shipNote:'Delivery across Pakistan. Order confirmation on WhatsApp.',contactNumber:'',deliveryNote:'Delivery across Pakistan in 3 to 5 working days. We confirm your order and delivery details on WhatsApp.',returnNote:'Returns accepted within 7 days if the item is unused and in its original packaging.',payMethod:'Easypaisa',payHolder:'Talha Store',payNumber:'0300 0000000'},
-    products:[...REAL,...SEED].map(p=>({...p})),removed:[],users:[],session:null,cart:[],orders:[]};
+    products:REAL.map(p=>({...p})),removed:[],demoCleared:true,users:[],session:null,cart:[],orders:[]};
 }
 
 /* ---------- persistence adapter ---------- */
@@ -601,7 +630,14 @@ let S=(function(){
     return {...{images:[],specs:sd?sd.specs:''},...p};
   });
   st.removed=st.removed||[];                         /* real products the admin deleted stay deleted */
-  REAL.slice().reverse().forEach(r=>{if(!st.products.some(p=>p.id===r.id)&&!st.removed.includes(r.id))st.products.unshift({...r})});
+  if(!raw.demoCleared){                               /* one-time: drop the built-in demo products from older saves */
+    const demo=SEED.map(x=>x.id);
+    st.products=st.products.filter(p=>!demo.includes(p.id));
+    st.cart=(st.cart||[]).filter(c=>!demo.includes(c.id));
+    st.demoCleared=true;
+  }
+  st.products.forEach(p=>{if(p.id==='hump-buck-dual'&&p.image==='products/hump-buck-1.webp'){const r=REAL.find(x=>x.id===p.id);p.image=r.image;p.images=r.images.slice()}});
+REAL.slice().reverse().forEach(r=>{if(!st.products.some(p=>p.id===r.id)&&!st.removed.includes(r.id))st.products.unshift({...r})});
   return st;
 })();
 let warned=false;
@@ -729,7 +765,7 @@ function route(){
   }
   const key=r.name+(r.id||'');
   if(key===U.routeKey)return;
-  U.routeKey=key;U.route=r;U.pq=1;U.gi=0;
+  U.routeKey=key;U.route=r;U.pq=1;U.gi=0;U.v3=true;
   layers.slice().forEach(l=>closeLayer(l.key));
   paintRoute();
   window.scrollTo(0,0);
@@ -737,10 +773,11 @@ function route(){
 function paintRoute(){
   const home=$('#home'),pg=$('#page'),r=U.route;
   document.body.classList.remove('hasbar');
-  if(r.name==='home'){home.hidden=false;pg.hidden=true;pg.innerHTML='';return}
+  if(r.name==='home'){kill3D();home.hidden=false;pg.hidden=true;pg.innerHTML='';initHero3D();return}
   home.hidden=true;pg.hidden=false;
   pg.innerHTML=r.name==='product'?productPage(r.id):checkoutPage();
   observeReveals(pg);
+  kill3D();
   const p=r.name==='product'?byId(r.id):null;
   if(p&&p.stock>0)document.body.classList.add('hasbar');
 }
@@ -834,7 +871,7 @@ function renderHome(){
       <p class="hlead">Handpicked pieces, delivered to your door. Pay with ${esc(s.payMethod)} and get your confirmation on WhatsApp.</p>
       <div class="hcta"><button class="btn primary lg" data-act="shop-now">Shop now</button>${cs.slice(0,2).map(c=>`<button class="btn ghostgold lg" data-act="cat-go" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     </div>
-    <div class="stage"><div class="stagea"><div class="stagein"><img src="hero-watches.webp" width="1760" height="1520" alt="Three luxury watches in gold and black on dark stone, lit by golden light" fetchpriority="high" decoding="async" data-hero="1"></div></div></div>
+    <div class="stage"><div class="stagea"><div class="stagein"><img src="hero-watches.webp" width="1760" height="1520" alt="Three luxury watches in gold and black on dark stone, lit by golden light" fetchpriority="high" decoding="async" data-hero="1"></div></div>${heroHTML()}</div>
   </div></section>
   <section class="trust"><div class="wrap tgrid">${trust.map(t=>`<div class="ti rv">${ic(t[0],28)}<div><b>${esc(t[1])}</b><small>${esc(t[2])}</small></div></div>`).join('')}</div></section>
   ${cs.length?`<section class="wrap coll"><h2 class="sec rv">Collections</h2><div class="ctiles">${cs.slice(0,4).map(c=>{
@@ -844,9 +881,10 @@ function renderHome(){
     <div class="shophead"><h2 class="sec rv" id="shoptitle"></h2><span class="muted small" id="count"></span></div>
     <div class="grid" id="grid"></div>
   </section>
-  <footer class="ft" id="contact"><div class="wrap"><b>${esc(s.title)}</b><span>Pay with ${esc(s.payMethod)} at checkout. We confirm every order on WhatsApp.</span>${s.contactNumber?`<span>Contact us on WhatsApp: <a href="https://wa.me/${waDigits(s.contactNumber)}" target="_blank" rel="noopener noreferrer">${esc(s.contactNumber)}</a></span>`:''}<span>&copy; ${yr} ${esc(s.title)}</span></div></footer>`;
+  <footer class="ft" id="contact"><div class="wrap"><b>${esc(s.title)}</b><span>Pay with ${esc(s.payMethod)} at checkout. We confirm every order on WhatsApp.</span>${s.contactNumber?`<span>Contact us on WhatsApp: <a href="https://wa.me/${waDigits(s.contactNumber)}" target="_blank" rel="noopener noreferrer">${esc(s.contactNumber)}</a></span>`:''}<span>&copy; ${yr} ${esc(s.title)}</span><span class="dev">Website developed by <b>Saim Afzaal</b></span><a class="devlink" href="https://www.saimportfolio.space/" target="_blank" rel="noopener noreferrer">Visit website</a></div></footer>`;
   renderGrid();
   observeReveals($('#home'));startDust();bindParallax();
+  initHero3D();
   if(play)setTimeout(()=>{const h=$('#home .hero');if(h)h.classList.remove('play')},2600);   /* entrance plays once, not on every return to the home page */
 }
 function filtered(){
@@ -899,10 +937,223 @@ function crumbs(parts){
     return (i?'<span aria-hidden="true">&rsaquo;</span>':'')+(last?`<span aria-current="page">${esc(p[0])}</span>`:`<button data-act="${p[1]}"${p[2]?` data-cat="${esc(p[2])}"`:''}>${esc(p[0])}</button>`);
   }).join('')}</nav>`;
 }
+/* ---------- 3D viewer (three.js, loaded on demand) ----------
+   A procedural 3D model of each watch style. Drag to turn it, use Front / Side / Back,
+   or let it spin. Models are keyed by product id; products without a model keep photos only. */
+const THREE_URL='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+const MODELS={
+ 'hump-buck-dual':{shape:'rect',w:34,h:39,r:8,dual:true,brand:'HUMP BUCK',sub:'DUAL TIME',variants:[
+  {name:'Black',sw:'#1b1b1e',metal:'#2b2b2f',dial:'#0b0b0d',dial2:'#26262b',mark:'#e8e8ec',hand:'#e8e8ec'},
+  {name:'Silver',sw:'#c9ccd1',metal:'#cfd2d7',dial:'#0e1014',dial2:'#2a2e36',mark:'#f1f1f4',hand:'#f1f1f4'},
+  {name:'Gold',sw:'#d8b13a',metal:'#d9b341',dial:'#caa22a',dial2:'#f0d36a',mark:'#2a2208',hand:'#2a2208'}]},
+ 'rado-sc-square':{shape:'rect',w:35,h:41,r:10,dual:false,date:true,brand:'',sub:'QUARTZ',variants:[
+  {name:'Silver',sw:'#d7d9dd',metal:'#c8cbd0',dial:'#aab0b8',dial2:'#eef0f3',mark:'#1b1d22',hand:'#1b1d22'},
+  {name:'Black',sw:'#16171a',metal:'#c8cbd0',dial:'#08090b',dial2:'#25272c',mark:'#f0f0f3',hand:'#f0f0f3'},
+  {name:'Green',sw:'#1f7a45',metal:'#c8cbd0',dial:'#0f4a28',dial2:'#2fae66',mark:'#f0f0f3',hand:'#f0f0f3'},
+  {name:'Blue',sw:'#27408f',metal:'#c8cbd0',dial:'#12255c',dial2:'#3f63c4',mark:'#f0f0f3',hand:'#f0f0f3'},
+  {name:'Grey',sw:'#555961',metal:'#c8cbd0',dial:'#2a2d33',dial2:'#6d727b',mark:'#f0f0f3',hand:'#f0f0f3'},
+  {name:'White',sw:'#f4f4f2',metal:'#c8cbd0',dial:'#dcdcd8',dial2:'#ffffff',mark:'#1b1d22',hand:'#1b1d22'}]},
+ 'trending-dual-sq':{shape:'rect',w:30,h:38,r:3,dual:true,brand:'',sub:'DUAL TIME',variants:[
+  {name:'Silver',sw:'#d0d3d8',metal:'#cdd0d5',dial:'#aeb4bb',dial2:'#e9ecef',mark:'#1b1d22',hand:'#1b1d22'},
+  {name:'Grey',sw:'#5a5e66',metal:'#cdd0d5',dial:'#3a3e45',dial2:'#6e737c',mark:'#f0f0f3',hand:'#f0f0f3'},
+  {name:'Black',sw:'#17181b',metal:'#2c2d31',dial:'#0a0b0d',dial2:'#23252a',mark:'#e8e8ec',hand:'#e8e8ec'},
+  {name:'Gold',sw:'#d8b13a',metal:'#d9b341',dial:'#e9e3d2',dial2:'#fffaf0',mark:'#2a2208',hand:'#2a2208'}]},
+ 'skmei-2284-tt':{shape:'round',w:44,h:44,r:22,dual:true,brand:'SKMEI',sub:'WORLD TIME',variants:[
+  {name:'Two-tone',sw:'#cdbd8a',metal:'#d3cdb8',dial:'#d8d8d4',dial2:'#ffffff',mark:'#1b1d22',hand:'#1b1d22'}]},
+ 'skmei-2284-gd':{shape:'round',w:44,h:44,r:22,dual:true,brand:'SKMEI',sub:'WORLD TIME',variants:[
+  {name:'Gold',sw:'#d8b13a',metal:'#d9b341',dial:'#16171a',dial2:'#34363c',mark:'#f4d77a',hand:'#f4d77a'}]}
+};
+let threeP=null,V3=null;
+function loadThree(){
+  if(window.THREE)return Promise.resolve();
+  if(!threeP)threeP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.async=true;s.onload=res;s.onerror=()=>{threeP=null;rej(new Error('three'))};document.head.appendChild(s)});
+  return threeP;
+}
+function kill3D(){
+  if(!V3)return;
+  cancelAnimationFrame(V3.raf);if(V3.ro)V3.ro.disconnect();if(V3.io)V3.io.disconnect();{const sg=document.querySelector('.stage.on3d');if(sg)sg.classList.remove('on3d');const hh=document.querySelector('#v3h');if(hh)hh.classList.remove('ready')}
+  try{V3.disposeModel();V3.env.dispose();V3.renderer.dispose();if(V3.renderer.forceContextLoss)V3.renderer.forceContextLoss()}catch(e){}
+  V3=null;
+}
+function fail3D(){kill3D();U.no3d=true;U.v3=false;if(U.route&&U.route.name==='product')paintRoute()}
+function init3D(){
+  kill3D();
+  const host=$('#v3d');if(!host||host.hidden)return;
+  const M=MODELS[host.dataset.pid];if(!M)return;
+  loadThree().then(()=>{if(!host.isConnected||host.hidden)return;try{start3D(host,M)}catch(e){fail3D()}}).catch(fail3D);
+}
+function start3D(host,M,opts){
+  opts=opts||{};
+  const T=THREE,old=host.querySelector('canvas'),cv=old.cloneNode(false);old.replaceWith(cv);
+  const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,1,600);
+  /* studio reflections for the metal */
+  const es=new T.Scene();
+  es.add(new T.Mesh(new T.SphereGeometry(100,32,16),new T.MeshBasicMaterial({color:0x17171c,side:T.BackSide})));
+  const box=(x,y,z,w,h,c,k)=>{const m=new T.MeshBasicMaterial({side:T.DoubleSide});m.color.setRGB(c[0]*k,c[1]*k,c[2]*k);const p=new T.Mesh(new T.PlaneGeometry(w,h),m);p.position.set(x,y,z);p.lookAt(0,0,0);es.add(p)};
+  box(0,80,20,90,30,[1,1,1],5);box(-80,10,30,20,90,[1,.93,.8],4);box(80,0,-10,16,90,[.85,.9,1],3.2);box(0,-30,90,90,14,[1,.85,.6],2.2);box(10,20,-90,80,30,[1,1,1],2.5);
+  const pm=new T.PMREMGenerator(renderer),env=pm.fromScene(es,0.03).texture;pm.dispose();scene.environment=env;
+  const key=new T.DirectionalLight(0xffffff,.5);key.position.set(30,60,80);scene.add(key);
+  const pivot=new T.Group();scene.add(pivot);
+  const st={yaw:.5,pitch:.12,ty:.5,tp:.12,spin:!reduced(),dist:opts.hero?132:150,td:opts.hero?132:150,drag:null,idle:0,vi:opts.vi||0,vis:true,hands:null,lcd:null,dial:null,lastSec:-1};
+  const dc=document.createElement('canvas');
+  /* ----- model ----- */
+  const rr=(w,h,r)=>{const s=new T.Shape(),x=-w/2,y=-h/2;r=Math.min(r,w/2,h/2);
+    s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s};
+  const round=M.shape==='round';
+  const outline=(w,h,r,P)=>{const s=P||new T.Shape();if(round){s.absarc(0,0,w/2,0,Math.PI*2,false);return s}const q=rr(w,h,r);if(P){P.curves=q.curves;return P}return q};
+  const ext=(shape,depth,bev,bs)=>{const g=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bs,bevelSegments:4,curveSegments:28});g.translate(0,0,-depth/2);return g};
+  function dialCanvas(v,dw,dh,now){
+    const W=1024,H=Math.round(W*dh/dw);dc.width=W;dc.height=H;const g=dc.getContext('2d');
+    const cx=W/2,cy=H*(M.dual?.46:.5);
+    const gr=g.createRadialGradient(cx,cy,10,cx,cy,Math.max(W,H)*.72);gr.addColorStop(0,v.dial2);gr.addColorStop(1,v.dial);g.fillStyle=gr;g.fillRect(0,0,W,H);
+    g.save();g.translate(cx,cy);for(let i=0;i<240;i++){const a=i/240*Math.PI*2;g.strokeStyle=i%2?'rgba(255,255,255,.045)':'rgba(0,0,0,.05)';g.lineWidth=2;g.beginPath();g.moveTo(Math.cos(a)*30,Math.sin(a)*30);g.lineTo(Math.cos(a)*W,Math.sin(a)*W);g.stroke()}g.restore();
+    const ax=round?Math.min(W,H)*.40:W*.40,ay=round?ax:H*.39;
+    for(let i=0;i<12;i++){
+      const th=i*Math.PI/6,dx=Math.sin(th),dy=-Math.cos(th);
+      const t=round?ax:Math.min(Math.abs(dx)>1e-3?ax/Math.abs(dx):1e9,Math.abs(dy)>1e-3?ay/Math.abs(dy):1e9);
+      const big=i%3===0,len=big?H*.06:H*.04,wd=big?W*.026:W*.014;
+      g.save();g.translate(cx+dx*t,cy+dy*t);g.rotate(th);g.fillStyle=v.mark;g.fillRect(-wd/2,0,wd,len);g.restore();
+    }
+    g.textAlign='center';g.textBaseline='middle';g.fillStyle=v.mark;
+    if(M.brand){g.font='600 '+Math.round(H*.052)+'px "Cormorant Garamond",Georgia,serif';g.fillText(M.brand,cx,cy-H*.20)}
+    if(M.sub){g.globalAlpha=.8;g.font='600 '+Math.round(H*.026)+'px "Plus Jakarta Sans",Arial,sans-serif';g.fillText(M.sub,cx,cy-H*(M.brand?.145:.19));g.globalAlpha=1}
+    if(M.date){const bx=cx+ax*.62,bw=W*.1,bh=H*.075;g.fillStyle='#f6f6f2';g.fillRect(bx-bw/2,cy-bh/2,bw,bh);g.fillStyle='#16171a';g.font='700 '+Math.round(bh*.75)+'px Arial,sans-serif';g.fillText(String(now.getDate()),bx,cy+2)}
+    if(M.dual){
+      const lw=W*.5,lh=H*.13,ly=cy+H*.2;
+      g.fillStyle='rgba(0,0,0,.35)';g.fillRect(cx-lw/2-6,ly-lh/2-6,lw+12,lh+12);
+      const lg=g.createLinearGradient(0,ly-lh/2,0,ly+lh/2);lg.addColorStop(0,'#b9c4b0');lg.addColorStop(1,'#98a58f');g.fillStyle=lg;g.fillRect(cx-lw/2,ly-lh/2,lw,lh);
+      const p=n=>String(n).padStart(2,'0');
+      g.fillStyle='#1b2219';g.font='700 '+Math.round(lh*.72)+'px "Courier New",monospace';g.fillText(p(now.getHours()%12||12)+':'+p(now.getMinutes())+':'+p(now.getSeconds()),cx,ly+3);
+    }
+  }
+  function build(v){
+    if(st.group){pivot.remove(st.group);disposeObj(st.group)}
+    const G=new T.Group(),w=M.w,h=M.h,depth=7,dw=w-6,dh=h-6;
+    const metal=new T.MeshStandardMaterial({color:v.metal,metalness:1,roughness:.26});
+    const metal2=new T.MeshStandardMaterial({color:v.metal,metalness:1,roughness:.42});
+    const dark=new T.MeshStandardMaterial({color:new T.Color(v.metal).multiplyScalar(.55),metalness:1,roughness:.5});
+    /* case ring with a window */
+    const cs=outline(w,h,M.r);const hole=new T.Path();const inner=round?(hole.absarc(0,0,dw/2,0,Math.PI*2,true),hole):(()=>{const q=rr(dw,dh,Math.max(M.r-3,1.2));hole.curves=q.curves;return hole})();
+    cs.holes.push(inner);
+    G.add(new T.Mesh(ext(cs,depth,.7,.7),metal));
+    /* back plate + dial recess */
+    const bp=new T.Mesh(ext(round?outline(w-1.5,h-1.5,0):rr(w-1.5,h-1.5,Math.max(M.r-1,1)),1,.4,.4),dark);bp.position.z=-3.3;G.add(bp);
+    const tex=new T.CanvasTexture(dc);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;
+    const now=new Date();dialCanvas(v,dw,dh,now);
+    const dial=new T.Mesh(round?new T.CircleGeometry(dw/2+1,64):new T.PlaneGeometry(dw,dh),new T.MeshStandardMaterial({map:tex,roughness:.55,metalness:.15,envMapIntensity:.45}));
+    dial.position.z=2.2;G.add(dial);st.dial=tex;
+    const glass=new T.Mesh(round?new T.CircleGeometry(dw/2,64):new T.PlaneGeometry(dw,dh),new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.07,roughness:0,metalness:1,envMapIntensity:1.4,depthWrite:false}));
+    glass.position.z=4.05;G.add(glass);
+    /* caseback */
+    const cb=document.createElement('canvas');cb.width=cb.height=512;const bg=cb.getContext('2d');
+    bg.fillStyle='#8d9096';bg.fillRect(0,0,512,512);for(let i=0;i<900;i++){bg.fillStyle='rgba(255,255,255,'+Math.random()*.06+')';bg.fillRect(0,Math.random()*512,512,1)}
+    bg.strokeStyle='#4a4c52';bg.lineWidth=5;bg.beginPath();bg.arc(256,256,200,0,7);bg.stroke();
+    bg.fillStyle='#34363b';bg.textAlign='center';bg.font='700 34px Arial,sans-serif';
+    ['STAINLESS STEEL','BACK','WATER RESISTANT','QUARTZ'].forEach((t,i)=>bg.fillText(t,256,180+i*50));
+    const ct=new T.CanvasTexture(cb);ct.encoding=T.sRGBEncoding;
+    const back=new T.Mesh(round?new T.CircleGeometry(w/2-3,48):new T.PlaneGeometry(w-5,h-5),new T.MeshStandardMaterial({map:ct,metalness:.8,roughness:.4}));
+    back.rotation.y=Math.PI;back.position.z=-3.95;G.add(back);
+    /* crown */
+    const crown=new T.Mesh(new T.CylinderGeometry(1.7,1.7,3,28),metal);crown.rotation.z=Math.PI/2;crown.position.set(w/2+.9,h*.1,0);G.add(crown);
+    /* hands */
+    const hg=new T.Group();hg.position.set(0,M.dual?dh*.04:0,2.7);
+    const hand=(len,wd,col,z,tail)=>{const m=new T.Mesh(new T.BoxGeometry(wd,len+tail,.35),new T.MeshStandardMaterial({color:col,metalness:.8,roughness:.3}));m.geometry.translate(0,(len-tail)/2,0);const p=new T.Group();p.position.z=z;p.add(m);hg.add(p);return p};
+    const hh=hand(dh*.24,1.9,v.hand,0,1.5),mh=hand(dh*.36,1.4,v.hand,.45,1.8),sh=hand(dh*.4,.45,'#d4af37',.9,4);
+    const cap=new T.Mesh(new T.CylinderGeometry(1.1,1.1,1.4,20),metal);cap.rotation.x=Math.PI/2;cap.position.z=1.1;hg.add(cap);
+    G.add(hg);st.hands={hh,mh,sh};
+    /* bracelet: a closed loop behind the case, like it sits on a wrist */
+    const R=Math.max(26,w*.78),yEdge=h*.46,cz=Math.sqrt(R*R-yEdge*yEdge),phi0=Math.asin(yEdge/R);
+    const linkW=(round?w*.46:w*.62),pitch=7.4,arc=R*(Math.PI*2-2*phi0),n=Math.floor(arc/pitch),step=(Math.PI*2-2*phi0)/n;
+    const gC=ext(rr(linkW*.5,pitch-.9,1.2),2.2,.45,.45),gS=ext(rr(linkW*.2,pitch-.9,.9),1.8,.4,.4);
+    for(let i=0;i<n;i++){
+      const phi=phi0+(i+.5)*step,row=new T.Group();
+      const taper=1-.2*(1-Math.abs(phi-Math.PI)/(Math.PI-phi0));
+      const c=new T.Mesh(gC,metal);c.position.z=.25;row.add(c);
+      [-1,1].forEach(sd=>{const s=new T.Mesh(gS,metal2);s.position.x=sd*(linkW*.25+linkW*.1+.6);row.add(s)});
+      row.scale.x=taper;row.position.set(0,R*Math.sin(phi),-cz+R*Math.cos(phi));row.rotation.x=-phi;G.add(row);
+    }
+    /* butterfly clasp */
+    const cl=new T.Mesh(ext(rr(linkW*.95,17,2),1.6,.5,.5),dark);cl.position.set(0,0,-cz-R-.4);cl.rotation.x=Math.PI;G.add(cl);
+    G.position.z=cz;st.group=G;pivot.add(G);
+    st.radius=R+8;st.depthC=cz;
+  }
+  function disposeObj(o){o.traverse(m=>{if(m.geometry&&!m.userData.keep)m.geometry.dispose();if(m.material){[].concat(m.material).forEach(x=>{if(x.map)x.map.dispose();x.dispose()})}})}
+  st.disposeModel=()=>{if(st.group)disposeObj(st.group)};
+  V3={renderer,env,scene,disposeModel:()=>{if(st.group)disposeObj(st.group)},raf:0,ro:null};
+  build(M.variants[st.vi]);
+  if(opts.hero){const sw=host.querySelectorAll('[data-v3="var"]');sw.forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.i===st.vi)));if(window.IntersectionObserver){V3.io=new IntersectionObserver(en=>{st.vis=en[0].isIntersecting});V3.io.observe(host)}}
+  /* ----- controls ----- */
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);st.drag={x:e.clientX,y:e.clientY};st.spin=false;host.classList.add('dragging');host.classList.add('touched');syncBtns()});
+  cv.addEventListener('pointermove',e=>{if(!st.drag)return;st.ty+=(e.clientX-st.drag.x)*.011;st.tp=clamp(st.tp+(e.clientY-st.drag.y)*.008,-.95,.95);st.drag={x:e.clientX,y:e.clientY}});
+  const up=()=>{st.drag=null;host.classList.remove('dragging');if(opts.hero&&!reduced()){clearTimeout(st.rs);st.rs=setTimeout(()=>{st.spin=true;st.tp=.12},2500)}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('dblclick',()=>{st.td=st.td>120?95:150});
+  cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){st.ty-=.3;st.spin=false}else if(e.key==='ArrowRight'){st.ty+=.3;st.spin=false}else if(e.key==='ArrowUp'){st.tp=clamp(st.tp-.15,-.7,.7)}else if(e.key==='ArrowDown'){st.tp=clamp(st.tp+.15,-.7,.7)}else return;e.preventDefault();host.classList.add('touched');syncBtns()});
+  const view=a=>{st.spin=false;st.tp=.12;const k=Math.round((st.ty-a)/(Math.PI*2));st.ty=a+k*Math.PI*2;syncBtns()};
+  function syncBtns(){host.querySelectorAll('[data-v3spin]').forEach(b=>b.setAttribute('aria-pressed',String(st.spin)))}
+  host.addEventListener('click',e=>{
+    const b=e.target.closest('[data-v3]');if(!b)return;e.stopPropagation();
+    const k=b.dataset.v3;
+    if(k==='front')view(0);else if(k==='side')view(Math.PI/2);else if(k==='back')view(Math.PI);
+    else if(k==='spin'){st.spin=!st.spin;syncBtns()}
+    else if(k==='var'){st.vi=+b.dataset.i;build(M.variants[st.vi]);host.querySelectorAll('[data-v3="var"]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.i===st.vi)))}
+    host.classList.add('touched');
+  });
+  /* ----- loop ----- */
+  const fit=()=>{const w=host.clientWidth||300,h=host.clientHeight||300;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
+  fit();if(window.ResizeObserver){V3.ro=new ResizeObserver(fit);V3.ro.observe(host)}
+  let last=performance.now();
+  host.classList.add('ready');syncBtns();
+  if(opts.hero){const sg=host.closest('.stage');if(sg)sg.classList.add('on3d')}
+  const tick=t=>{
+    if(!V3||!host.isConnected){kill3D();return}
+    V3.raf=requestAnimationFrame(tick);
+    if(document.hidden||!st.vis)return;
+    const dt=Math.min(.05,(t-last)/1000);last=t;
+    if(st.spin&&!st.drag)st.ty+=dt*.55;
+    st.yaw+=(st.ty-st.yaw)*Math.min(1,dt*9);st.pitch+=(st.tp-st.pitch)*Math.min(1,dt*9);st.dist+=(st.td-st.dist)*Math.min(1,dt*6);
+    pivot.rotation.set(-st.pitch,st.yaw,0);
+    camera.position.set(0,0,st.dist);camera.lookAt(0,0,0);
+    const now=new Date(),s=now.getSeconds()+now.getMilliseconds()/1000,m=now.getMinutes()+s/60,hr=(now.getHours()%12)+m/60;
+    st.hands.sh.rotation.z=-s/60*Math.PI*2;st.hands.mh.rotation.z=-m/60*Math.PI*2;st.hands.hh.rotation.z=-hr/12*Math.PI*2;
+    if(M.dual&&now.getSeconds()!==st.lastSec){st.lastSec=now.getSeconds();dialCanvas(M.variants[st.vi],M.w-6,M.h-6,now);st.dial.needsUpdate=true}
+    renderer.render(scene,camera);
+  };
+  V3.raf=requestAnimationFrame(tick);
+}
+function heroPick(){return S.products.find(p=>MODELS[p.id]&&p.stock>0&&p.id==='hump-buck-dual')||S.products.find(p=>MODELS[p.id]&&p.stock>0)||null}
+function initHero3D(){
+  kill3D();
+  if(!U.route||U.route.name!=='home')return;
+  const host=$('#v3h');if(!host)return;
+  const M=MODELS[host.dataset.pid];if(!M)return;
+  loadThree().then(()=>{if(!host.isConnected||!U.route||U.route.name!=='home')return;try{start3D(host,M,{hero:true,vi:M.variants.length>2?2:0})}catch(e){kill3D()}}).catch(()=>{});
+}
+function heroHTML(){
+  const p=heroPick();if(!p)return '';const M=MODELS[p.id],vs=M.variants;
+  return `<div class="v3d hero3d" id="v3h" data-pid="${esc(p.id)}"><canvas role="img" aria-label="Interactive 3D watch. Drag in any direction to turn it."></canvas>
+  <div class="v3hint"><span>${ic('rotate',16)} Drag to turn</span></div>
+  <div class="v3ui">${vs.length>1?`<div class="v3row v3vars" role="group" aria-label="Watch colour">${vs.map((v,i)=>`<button class="v3sw" data-v3="var" data-i="${i}" aria-pressed="${i===(vs.length>2?2:0)}" aria-label="${esc(v.name)}" title="${esc(v.name)}" style="--c:${v.sw}"></button>`).join('')}</div>`:''}
+  <button class="v3b" data-act="open-product" data-id="${esc(p.id)}">View ${esc(p.name)}</button></div></div>`;
+}
+function v3dHTML(p,show){
+  const M=MODELS[p.id];if(!M||U.no3d)return '';
+  const vs=M.variants;
+  return `<div class="v3d" id="v3d" data-pid="${esc(p.id)}" ${show?'':'hidden'}><canvas tabindex="0" role="img" aria-label="Interactive 3D model of ${esc(p.name)}. Drag to turn it."></canvas>
+   <div class="v3hint"><span>${ic('rotate',16)} Drag to turn</span></div>
+   <div class="v3ui"><div class="v3row"><button class="v3b" data-v3="front">Front</button><button class="v3b" data-v3="side">Side</button><button class="v3b" data-v3="back">Back</button><button class="v3b" data-v3="spin" data-v3spin aria-pressed="true">Auto spin</button></div>
+   ${vs.length>1?`<div class="v3row v3vars" role="group" aria-label="Dial colour">${vs.map((v,i)=>`<button class="v3sw" data-v3="var" data-i="${i}" aria-pressed="${i===0}" aria-label="${esc(v.name)}" title="${esc(v.name)}" style="--c:${v.sw}"></button>`).join('')}</div>`:''}</div></div>`;
+}
+
 function productPage(id){
   const p=byId(id);
   if(!p)return `<div class="wrap page"><div class="empty"><h2 class="sec">Product not found</h2><p class="muted">This item is no longer available.</p><button class="btn primary" data-act="home">Back to the store</button></div></div>`;
   const pr=price(p),out=p.stock<1,q=clampQ(p),imgs=galleryOf(p),gi=Math.min(U.gi,imgs.length-1),s=S.settings;
+  const has3=false,show3=false;      /* the 3D viewer lives on the home hero only */
   const sp=parseSpecs(p.specs),rel=S.products.filter(x=>x.category===p.category&&x.id!==p.id).slice(0,4);
   const st=out?['out','Sold out']:p.stock<=5?['low','Only '+p.stock+' left']:['','In stock'];
   const total=money(pr.final*q);
@@ -910,8 +1161,8 @@ function productPage(id){
   ${crumbs([['Home','home'],[p.category,'cat-go',p.category],[p.name]])}
   <div class="pd">
     <div class="gal">
-      <div class="gmain"><img id="gmain" src="${imgs[gi]}" data-pid="${p.id}" alt="${esc(p.name)}">${pr.pct>0?`<span class="tag">&minus;${pr.pct}% OFF</span>`:''}</div>
-      ${imgs.length>1?`<div class="thumbs" role="group" aria-label="Product images">${imgs.map((u,i)=>`<button class="thumb" data-act="thumb" data-i="${i}" aria-pressed="${i===gi}" aria-label="Show image ${i+1}"><img src="${u}" data-pid="${p.id}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
+      <div class="gmain"><img id="gmain" src="${imgs[gi]}" data-pid="${p.id}" alt="${esc(p.name)}"${show3?' hidden':''}>${pr.pct>0?`<span class="tag">&minus;${pr.pct}% OFF</span>`:''}</div>
+      ${(imgs.length>1||has3)?`<div class="thumbs" role="group" aria-label="Product images">${has3?`<button class="thumb t3d" data-act="view3d" aria-pressed="${show3}" aria-label="Interactive 3D view"><span>3D</span><small>360&deg;</small></button>`:''}${imgs.map((u,i)=>`<button class="thumb" data-act="thumb" data-i="${i}" aria-pressed="${!show3&&i===gi}" aria-label="Show image ${i+1}"><img src="${u}" data-pid="${p.id}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
     </div>
     <div class="pinfo">
       <div class="badges"><span class="sbadge ${st[0]}">${st[0]==='out'?'':ic('check',14)}${st[1]}</span><span class="catbadge">${esc(p.category)}</span></div>
@@ -1209,9 +1460,15 @@ const ACT={
  'pq-dec'(){const p=byId(U.route.id);if(p){U.pq=Math.max(1,clampQ(p)-1);updateBuy()}},
  thumb(el){
   const p=byId(U.route.id);if(!p)return;
-  const imgs=galleryOf(p),i=+el.dataset.i;U.gi=i;
-  const m=$('#gmain');if(m){delete m.dataset.fb;m.src=imgs[i];m.classList.remove('swap');void m.offsetWidth;m.classList.add('swap')}
-  document.querySelectorAll('.thumb').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+  const imgs=galleryOf(p),i=+el.dataset.i;U.gi=i;U.v3=false;
+  const v=$('#v3d');if(v){v.hidden=true;kill3D()}
+  const m=$('#gmain');if(m){m.hidden=false;delete m.dataset.fb;m.src=imgs[i];m.classList.remove('swap');void m.offsetWidth;m.classList.add('swap')}
+  document.querySelectorAll('.thumb').forEach(b=>b.setAttribute('aria-pressed',String(!b.classList.contains('t3d')&&+b.dataset.i===i)));
+ },
+ view3d(){
+  U.v3=true;const m=$('#gmain'),v=$('#v3d');if(m)m.hidden=true;if(v)v.hidden=false;
+  document.querySelectorAll('.thumb').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('t3d'))));
+  init3D();
  },
  'cart-open'(){openLayer('cart','drawer',cartLayer,{live:true})},
  'cart-inc'(el){setQty(el.dataset.id,1)},
@@ -1478,5 +1735,3 @@ U.routeKey='';route();   /* honour a product or checkout hash on first load */
 save();
 })();
 </script>
-
-</body></html>
