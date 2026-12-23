@@ -618,11 +618,19 @@ function defaults(){
 const Persist={
   key:'talhastore.v1',
   load(){try{const r=localStorage.getItem(this.key);return r?JSON.parse(r):null}catch(e){return null}},
-  save(s){try{localStorage.setItem(this.key,JSON.stringify(s));return true}catch(e){return false}}
+  /* Built-in product photos are stored as '@real' so a big embedded image is never copied into localStorage */
+  pack(s){return {...s,products:(s.products||[]).map(p=>{const r=REAL.find(x=>x.id===p.id);if(!r)return p;const q={...p};if(q.image===r.image)q.image='@real';if(JSON.stringify(q.images||[])===JSON.stringify(r.images||[]))q.images='@real';return q})}},
+  save(s){try{localStorage.setItem(this.key,JSON.stringify(this.pack(s)));return true}catch(e){return false}}
 };
 let S=(function(){
   const d=defaults(),raw=Persist.load();
   if(!raw||raw.v!==1)return d;
+  raw.products=(raw.products||[]).map(p=>{          /* restore built-in photos; also repair old saves that hold broken relative image paths */
+    const r=REAL.find(x=>x.id===p.id);if(!r)return p;const q={...p};
+    if(q.image==='@real'||/^products\//.test(q.image||''))q.image=r.image;
+    if(q.images==='@real'||(Array.isArray(q.images)&&q.images.some(u=>/^products\//.test(u||''))))q.images=r.images.slice();
+    return q;
+  });
   const st={...d,...raw,settings:{...d.settings,...raw.settings}};
   delete st.settings.titleUrdu;                       /* older saves: no non-English copy is kept */
   st.products=(st.products||[]).map(p=>{              /* older saves: add gallery and specs fields */
