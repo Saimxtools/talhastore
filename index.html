@@ -428,10 +428,15 @@ form.col{display:flex;flex-direction:column;flex:1;min-height:0}
 .ocard header{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .ocard header b{font:700 15px var(--f-body);letter-spacing:.06em}
 .status{font:700 11px/1 var(--f-body);padding:6px 10px;border-radius:999px;background:var(--brass-soft);color:var(--brass);letter-spacing:.04em}
-.status.s-confirmed{background:var(--accent-soft);color:var(--gold-text)}
+.ostatus{margin:0;padding:10px 12px;border-radius:10px;background:var(--brass-soft);color:var(--fg);font-size:13px;line-height:1.45}
+.ostatus.s-approved,.ostatus.s-shipped{background:var(--accent-soft)}
+.ostatus.s-delivered{background:var(--ok-soft)}
+.ostatus.s-rejected{background:var(--danger-soft)}
+.qact{display:flex;gap:8px;flex-wrap:wrap}
+.status.s-approved,.status.s-confirmed{background:var(--accent-soft);color:var(--gold-text)}
 .status.s-shipped{background:var(--accent-soft);color:var(--gold-text)}
 .status.s-delivered{background:var(--ok-soft);color:var(--ok)}
-.status.s-cancelled{background:var(--danger-soft);color:var(--danger)}
+.status.s-rejected,.status.s-cancelled{background:var(--danger-soft);color:var(--danger)}
 .oblock{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:3px;font-size:13.5px;overflow-wrap:anywhere;background:var(--bg)}
 .oblock h5{font:700 11px/1.2 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-text);margin-bottom:3px}
 .oblock b{font-weight:600;color:var(--muted)}
@@ -519,7 +524,14 @@ form.col{display:flex;flex-direction:column;flex:1;min-height:0}
 
 /* ---------- constants & helpers ---------- */
 const ADMIN_EMAIL='talha@gmail.com', ADMIN_PASS='talha';   // DEMO ONLY, see note above
-const STATUS=['Pending','Confirmed','Shipped','Delivered','Cancelled'];
+const STATUS=['Pending','Approved','Rejected','Shipped','Delivered'];
+const STATUS_NOTE={
+  Pending:'Your payment is being checked. Once it is approved, your order will be placed.',
+  Approved:'Payment approved. Your order is placed and will reach you in 3 to 4 days.',
+  Rejected:'Your payment could not be verified, so this order was not placed. Please contact us on WhatsApp.',
+  Shipped:'Your order is on its way. It will reach you in 3 to 4 days.',
+  Delivered:'Delivered. Thank you for shopping with us.'
+};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'Rs '+Math.round(n||0).toLocaleString('en-US');
@@ -621,7 +633,7 @@ const REAL=[
 ];
 function defaults(){
   return {v:1,
-    settings:{title:'Talha Store',saleActive:true,salePercent:10,saleText:'Winter sale: 10% off every piece',saleEnds:Date.now()+3*864e5,shipNote:'Delivery across Pakistan. Order confirmation on WhatsApp.',contactNumber:'',deliveryNote:'Delivery across Pakistan in 3 to 5 working days. We confirm your order and delivery details on WhatsApp.',returnNote:'Returns accepted within 7 days if the item is unused and in its original packaging.',payMethod:'Easypaisa',payHolder:'Talha Store',payNumber:'0300 0000000'},
+    settings:{title:'Talha Store',saleActive:true,salePercent:10,saleText:'Winter sale: 10% off every piece',saleEnds:Date.now()+3*864e5,shipNote:'Delivery across Pakistan. Order confirmation on WhatsApp.',contactNumber:'',deliveryNote:'Delivery across Pakistan in 3 to 5 working days. We confirm your order and delivery details on WhatsApp.',returnNote:'Returns accepted within 7 days if the item is unused and in its original packaging.',payMethod:'JazzCash',payHolder:'Talha Store',payNumber:'0328 1262735'},
     products:REAL.map(p=>({...p})),removed:[],demoCleared:true,users:[],session:null,cart:[],orders:[]};
 }
 
@@ -648,6 +660,7 @@ let S=(function(){
     const sd=SEED.find(x=>x.id===p.id);
     return {...{images:[],specs:sd?sd.specs:''},...p};
   });
+  st.orders=(st.orders||[]).map(o=>o.status==='Confirmed'?{...o,status:'Approved'}:o.status==='Cancelled'?{...o,status:'Rejected'}:o);
   st.removed=st.removed||[];                         /* real products the admin deleted stay deleted */
   if(!raw.demoCleared){                               /* one-time: drop the built-in demo products from older saves */
     const demo=SEED.map(x=>x.id);
@@ -1317,7 +1330,7 @@ function checkoutPage(){
       <dl class="sum"><div><dt>Subtotal</dt><dd>${money(t.sub)}</dd></div>${t.disc>0?`<div class="disc"><dt>Discounts</dt><dd>&minus;${money(t.disc)}</dd></div>`:''}<div class="tot"><dt>Total</dt><dd>${money(t.total)}</dd></div></dl>
       <p class="small muted">Ordering as ${esc(u.name)} (${esc(u.email)}).</p>
       <p class="err" id="ordererr" role="alert"></p>
-      <button class="btn primary lg block" type="submit">Place order &middot; ${money(t.total)}</button>
+      <button class="btn primary lg block" type="submit">Submit order &middot; ${money(t.total)}</button>
     </aside>
   </form></div>`;
 }
@@ -1326,8 +1339,9 @@ function successLayer(){
   return `<div class="pb pad" style="display:grid;gap:14px;justify-items:start;padding-top:28px">
     <div class="ok-ring">${ic('check',32)}</div>
     <h3 style="font:600 32px/1.05 var(--f-display)">Order placed</h3>
-    <p>Order <b>${esc(o.id)}</b> for <b>${money(o.total)}</b> is saved with status Pending.</p>
-    <p class="muted small">We will check your payment (transaction ID ${esc(o.payment.tid)}) and confirm on WhatsApp at ${esc(o.delivery.phone)}.</p>
+    <p>Order <b>${esc(o.id)}</b> for <b>${money(o.total)}</b> has been submitted.</p>
+    <p>Your payment will be checked now. As soon as it is approved, your order will be placed.</p>
+    <p class="muted small">Transaction ID ${esc(o.payment.tid)}. Log in to your account any time to see whether your order is Pending, Approved or Rejected. Approved orders arrive in 3 to 4 days.</p>
   </div>
   <div class="pf pad"><button class="btn primary block" data-act="close-layer" data-key="success">Continue shopping</button><button class="btn ghost block" data-act="orders-go">View my orders</button></div>`;
 }
@@ -1343,7 +1357,9 @@ function orderCard(o,admin){
     <div class="oblock"><h5>Delivery address</h5>${row('Name',d.name)}${row('Phone',d.phone)}${row('City',d.city)}${row('Address',d.address)}${row('Landmark / postal code',d.landmark)}${row('Notes',d.notes)}</div>
     <ul class="oitems">${o.items.map(i=>`<li><span>${i.qty} &times; ${esc(i.name)}</span><span>${money(i.unit*i.qty)}</span></li>`).join('')}</ul>
     <div class="otot"><span>Total</span><b>${money(o.total)}</b></div>
+    ${admin?'':`<p class="ostatus s-${esc(o.status.toLowerCase())}">${esc(STATUS_NOTE[o.status]||'')}</p>`}
     <div class="oblock"><h5>Payment</h5>${row('Paid to',o.pay.method+(o.pay.number?' '+o.pay.number:''))}${row('Sender name',pm.senderName)}${row('Sender account',pm.senderNumber)}${row('Transaction ID',pm.tid)}${row('Note',pm.note)}</div>
+    ${admin&&o.status==='Pending'?`<div class="qact"><button class="btn sm primary" data-act="order-set" data-id="${esc(o.id)}" data-st="Approved">Approve payment</button><button class="btn sm ghost" data-act="order-set" data-id="${esc(o.id)}" data-st="Rejected">Reject</button></div>`:''}
     ${admin?`<label class="stsel" for="st-${esc(o.id)}">Status <select id="st-${esc(o.id)}" data-order="${esc(o.id)}">${STATUS.map(x=>`<option${x===o.status?' selected':''}>${x}</option>`).join('')}</select></label>`:''}
   </article>`;
 }
@@ -1393,7 +1409,7 @@ function prodForm(){
 const PANES={
  orders(){
   if(!S.orders.length)return `<div class="empty"><h4 style="font:600 26px var(--f-display)">No orders yet</h4><p class="muted">Orders appear here with the buyer's WhatsApp number, delivery address, items, payment details and total as soon as someone checks out.</p></div>`;
-  const rev=S.orders.filter(o=>o.status!=='Cancelled').reduce((a,o)=>a+o.total,0);
+  const rev=S.orders.filter(o=>o.status!=='Rejected').reduce((a,o)=>a+o.total,0);
   return `<div class="osum"><span>${S.orders.length} order${S.orders.length===1?'':'s'}</span><span>${S.orders.filter(o=>o.status==='Pending').length} pending</span><span>Value <b>${money(rev)}</b></span></div><div class="stack">${S.orders.map(o=>orderCard(o,true)).join('')}</div>`;
  },
  products(){
@@ -1499,6 +1515,7 @@ const ACT={
  'auth-tab'(el){U.authTab=el.dataset.tab;U.authErr='';refresh('auth')},
  logout(){Auth.logout();closeLayer('account');closeLayer('admin');renderAll();toast('Logged out')},
  copy(el){copyText(el.dataset.text)},
+ 'order-set'(el){const o=S.orders.find(x=>x.id===el.dataset.id);if(o){o.status=el.dataset.st;save();refreshLive();toast('Order '+o.status.toLowerCase())}},
  'orders-go'(){closeLayer('success');openLayer('account','sheet',accountLayer,{live:true})},
  'admin-open'(){openAdmin()},
  'admin-tab'(el){U.adminTab=el.dataset.tab;U.editing=null;U.confirm=null;refresh('admin',true)},
