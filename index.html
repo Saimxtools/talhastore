@@ -523,7 +523,7 @@ form.col{display:flex;flex-direction:column;flex:1;min-height:0}
 'use strict';
 
 /* ---------- constants & helpers ---------- */
-const ADMIN_EMAIL='talha@gmail.com', ADMIN_PASS='talha';   // DEMO ONLY, see note above
+const ADMIN_EMAIL='', ADMIN_PASS='';   // DEMO ONLY, see note above
 const STATUS=['Pending','Approved','Rejected','Shipped','Delivered'];
 const STATUS_NOTE={
   Pending:'Your payment is being checked. Once it is approved, your order will be placed.',
@@ -675,6 +675,7 @@ REAL.slice().reverse().forEach(r=>{if(!st.products.some(p=>p.id===r.id)&&!st.rem
 let warned=false;
 function save(){
   if(!Persist.save(S)&&!warned){warned=true;toast('Storage is full or blocked. Changes last until this page closes.')}
+  if(Net.on&&S.session&&S.session.isAdmin)Net.queuePush();   /* the admin's changes go to the server */
 }
 
 /* ---------- UI state ---------- */
@@ -710,8 +711,78 @@ async function sha(s){
   try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
   catch(e){return 'plain:'+s}
 }
+/* ---------- server link ----------
+   When the site runs on Vercel, /api/* stores accounts, orders and the admin's changes on the server,
+   so every visitor and the admin see the same data. When /api is missing (file preview, Claude artifact)
+   the app falls back to this browser's own storage. */
+const Net={
+  on:false,state:null,quiet:false,pushT:0,
+  async call(action,body){
+    const opt=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,_t:S.session&&S.session.token||''})}:{cache:'no-store'};
+    let r,j;
+    try{r=await fetch('/api/'+action,opt);j=await r.json()}catch(e){throw Object.assign(new Error('network'),{status:0,msg:'Could not reach the server. Check your internet and try again.'})}
+    if(!r.ok)throw Object.assign(new Error(j&&j.error||'error'),{status:r.status,msg:j&&j.error||'Something went wrong. Please try again.'});
+    return j;
+  },
+  async probe(){
+    try{
+      const r=await fetch('/api/state',{cache:'no-store'});
+      if(!r.ok||!/json/.test(r.headers.get('content-type')||''))return false;
+      const j=await r.json();if(!j||!('settings' in j))return false;
+      this.on=true;this.state=j;return true;
+    }catch(e){return false}
+  },
+  async pull(){try{const j=await this.call('state');this.state=j;applyServer(j)}catch(e){}},
+  queuePush(){
+    if(this.quiet)return;clearTimeout(this.pushT);
+    this.pushT=setTimeout(()=>{
+      const pk=Persist.pack(S);
+      this.call('save',{settings:S.settings,products:pk.products,removed:S.removed}).catch(e=>toast(e.msg||'Could not save your changes to the server.'));
+    },500);
+  },
+  async syncOrders(){
+    if(!this.on||!S.session||!S.session.token)return false;
+    try{
+      const r=await this.call('orders',{});
+      if(JSON.stringify(r.orders)!==JSON.stringify(S.orders)){S.orders=r.orders;Persist.save(S);return true}
+    }catch(e){if(e.status===401){S.session=null;Persist.save(S);return true}}
+    return false;
+  }
+};
+function restoreReal(p){
+  const r=REAL.find(x=>x.id===p.id);if(!r)return p;const q={...p};
+  if(q.image==='@real'||/^products\//.test(q.image||''))q.image=r.image;
+  if(q.images==='@real'||(Array.isArray(q.images)&&q.images.some(u=>/^products\//.test(u||''))))q.images=r.images.slice();
+  return q;
+}
+function applyServer(st){
+  if(st.settings)S.settings={...S.settings,...st.settings};
+  S.removed=Array.isArray(st.removed)?st.removed.slice():S.removed;
+  if(Array.isArray(st.products)){
+    S.products=st.products.map(restoreReal);
+    REAL.slice().reverse().forEach(r=>{if(!S.products.some(p=>p.id===r.id)&&!S.removed.includes(r.id))S.products.unshift({...r})});
+  }
+}
+async function bootNet(){
+  if(!(await Net.probe()))return;
+  Net.quiet=true;
+  applyServer(Net.state);
+  if(S.session&&!S.session.token)S.session=null;          /* old demo logins have no server token */
+  if(S.session){try{const r=await Net.call('me',{});S.session={...S.session,...r.user}}catch(e){if(e.status===401)S.session=null}}
+  await Net.syncOrders();
+  if(!S.session)S.orders=[];
+  Persist.save(S);Net.quiet=false;
+  renderAll();U.routeKey='';route();
+  setInterval(async()=>{if(document.hidden||!S.session)return;if(await Net.syncOrders()){renderAll();refreshLive()}},15000);
+}
+
 const Auth={
   async signup(v){
+    if(Net.on){
+      try{const r=await Net.call('signup',{name:v.name,email:v.email,password:v.password,whatsapp:v.whatsapp});
+        S.session={...r.user,id:r.user.email,token:r.token};await Net.syncOrders();save();return {ok:true}}
+      catch(e){return {error:e.msg}}
+    }
     if(v.email===ADMIN_EMAIL)return {error:'This email is reserved. Use a different one.'};
     if(S.users.some(u=>u.email===v.email))return {error:'An account with this email already exists. Try logging in.'};
     const salt=uid('s'),user={id:uid('u'),name:v.name,email:v.email,whatsapp:v.whatsapp,salt,hash:await sha(salt+v.password),created:Date.now()};
@@ -720,7 +791,15 @@ const Auth={
     save();return {ok:true};
   },
   async login(v){
-    /* DEMO ONLY: replace with a server call before launch (see note at the top of this script). */
+    if(Net.on){
+      /* real login: the server checks the password and the admin account (set in Vercel as ADMIN_EMAIL / ADMIN_PASSWORD) */
+      try{const r=await Net.call('login',{email:v.email,password:v.password});
+        S.session={...r.user,id:r.user.email,token:r.token};
+        if(r.user.isAdmin){Net.quiet=true;await Net.pull();Net.quiet=false}
+        await Net.syncOrders();save();return {ok:true}}
+      catch(e){return {error:e.msg}}
+    }
+    /* DEMO ONLY (preview mode): on the live site the server does this check. */
     if(v.email===ADMIN_EMAIL&&v.password===ADMIN_PASS){
       S.session={id:'admin',name:'Talha (Admin)',email:ADMIN_EMAIL,whatsapp:'',isAdmin:true};save();return {ok:true};
     }
@@ -728,8 +807,14 @@ const Auth={
     if(!u||u.hash!==await sha(u.salt+v.password))return {error:'Email or password is incorrect.'};
     S.session={id:u.id,name:u.name,email:u.email,whatsapp:u.whatsapp,isAdmin:false};save();return {ok:true};
   },
-  logout(){S.session=null;save()}
+  logout(){S.session=null;if(Net.on)S.orders=[];save()}
 };
+
+async function setOrderStatus(id,st){
+  const o=S.orders.find(x=>x.id===id);if(!o)return;
+  if(Net.on){try{await Net.call('order-status',{id,status:st})}catch(e){toast(e.msg||'Could not update the order.');refreshLive();return}}
+  o.status=st;save();refreshLive();toast('Order marked '+st.toLowerCase());
+}
 
 /* ---------- toast ---------- */
 function toast(msg){
@@ -1511,13 +1596,13 @@ const ACT={
  'cart-rm'(el){S.cart=S.cart.filter(c=>c.id!==el.dataset.id);afterChange()},
  checkout(){requireAuth({type:'checkout'},()=>startCheckout(S.cart,'cart'))},
  'close-layer'(el){closeLayer(el.dataset.key)},
- account(){if(S.session)openLayer('account','sheet',accountLayer,{live:true});else openAuth('login')},
+ account(){if(S.session){openLayer('account','sheet',accountLayer,{live:true});Net.syncOrders().then(c=>c&&refreshLive())}else openAuth('login')},
  'auth-tab'(el){U.authTab=el.dataset.tab;U.authErr='';refresh('auth')},
  logout(){Auth.logout();closeLayer('account');closeLayer('admin');renderAll();toast('Logged out')},
  copy(el){copyText(el.dataset.text)},
- 'order-set'(el){const o=S.orders.find(x=>x.id===el.dataset.id);if(o){o.status=el.dataset.st;save();refreshLive();toast('Order '+o.status.toLowerCase())}},
+ 'order-set'(el){setOrderStatus(el.dataset.id,el.dataset.st)},
  'orders-go'(){closeLayer('success');openLayer('account','sheet',accountLayer,{live:true})},
- 'admin-open'(){openAdmin()},
+ 'admin-open'(){openAdmin();Net.syncOrders().then(c=>c&&refreshLive())},
  'admin-tab'(el){U.adminTab=el.dataset.tab;U.editing=null;U.confirm=null;refresh('admin',true)},
  'prod-new'(){U.editing='new';U.draftImg=null;refresh('admin');focusForm()},
  'prod-edit'(el){U.editing=el.dataset.id;U.draftImg=null;refresh('admin');focusForm()},
@@ -1568,7 +1653,8 @@ const FORMS={
   if(r.error){setErr('autherr',r.error);return}
   afterAuth();
  },
- order(f,fd){
+ async order(f,fd){
+  if(U.busy)return;
   const lines=cartLines(U.checkout?U.checkout.items:[]);
   if(!lines.length){setErr('ordererr','These items are no longer available.');return}
   const t=totals(lines),s=S.settings,g=k=>String(fd.get(k)||'').trim();
@@ -1580,7 +1666,7 @@ const FORMS={
   if(!validWa(g('phone')))return bad('co-phone','Enter a valid phone or WhatsApp number.');
   if(g('city').length<2)return bad('co-city','Enter your city.');
   if(g('address').length<6)return bad('co-address','Enter your area and street address.');
-  const order={
+  let order={
    id:'TS-'+(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase(),ts:Date.now(),status:'Pending',
    customer:{name:S.session.name,email:S.session.email,whatsapp:S.session.whatsapp||g('phone')},
    items:lines.map(l=>({id:l.p.id,name:l.p.name,qty:l.qty,unit:l.pr.final,orig:l.pr.base})),
@@ -1589,6 +1675,12 @@ const FORMS={
    payment:{senderName:g('senderName'),senderNumber:g('senderNumber'),tid:g('tid'),note:g('payNote')},
    delivery:{name:g('name'),phone:g('phone'),city:g('city'),address:g('address'),landmark:g('landmark'),notes:g('notes')}
   };
+  if(Net.on){
+   U.busy=true;
+   try{const r=await Net.call('order',{order:{items:order.items,delivery:order.delivery,payment:order.payment,pay:order.pay}});order=r.order}
+   catch(e){U.busy=false;setErr('ordererr',e.msg||'Could not submit your order. Please try again.');if(e.status===401){S.session=null;save();renderAll();openAuth('login')}return}
+   U.busy=false;
+  }
   lines.forEach(l=>{l.p.stock=Math.max(0,l.p.stock-l.qty)});
   if(U.checkout.source==='cart'){const ids=new Set(lines.map(l=>l.p.id));S.cart=S.cart.filter(c=>!ids.has(c.id))}
   S.orders.unshift(order);save();
@@ -1748,8 +1840,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.order){
-    const o=S.orders.find(x=>x.id===t.dataset.order);
-    if(o){o.status=t.value;save();refreshLive();toast('Order marked '+o.status.toLowerCase())}
+    setOrderStatus(t.dataset.order,t.value);
   }else if(t.dataset&&t.dataset.upload&&t.files&&t.files[0]){
     try{U.draftImg=await fileToThumb(t.files[0],720);const pv=$('#imgprev');if(pv)pv.src=U.draftImg;const n=$('#pf-noimg');if(n)n.checked=false}
     catch(err){setErr('proderr','That file could not be read as an image.')}
@@ -1769,6 +1860,7 @@ document.addEventListener('error',e=>{
 renderAll();
 U.routeKey='';route();   /* honour a product or checkout hash on first load */
 save();
+bootNet();
 })();
 </script>
 </body>
