@@ -101,15 +101,37 @@ export function createApp({ store, env }) {
       const payment = { senderName: clean(p.senderName, 80), senderNumber: clean(p.senderNumber, 40), tid: clean(p.tid, 60), note: clean(p.note, 300) };
       if (!delivery.name || !delivery.phone || !delivery.city || !delivery.address) return [400, { error: 'Fill in your delivery details.' }];
       if (!payment.senderName || !payment.senderNumber || !payment.tid) return [400, { error: 'Fill in your payment details.' }];
-      const total = items.reduce((a, i) => a + i.unit * i.qty, 0);
       return locked(async () => {
         const db = await load();
+        /* Prices and stock come from the server's own product list whenever it has one. */
+        let unverified = false, orig = 0;
+        if (Array.isArray(db.products) && db.products.length) {
+          const st = db.settings || {};
+          const saleOn = !!st.saleActive && (!st.saleEnds || st.saleEnds > Date.now());
+          for (const i of items) {
+            const p = db.products.find(x => x && x.id === i.id);
+            if (!p) { unverified = true; i.orig = i.unit; continue; }
+            const stock = Math.max(0, parseInt(p.stock, 10) || 0);
+            if (stock < 1) return [400, { error: p.name + ' is out of stock.' }];
+            if (i.qty > stock) return [400, { error: 'Only ' + stock + ' left of ' + p.name + '. Please lower the quantity.' }];
+            const base = Math.max(0, Number(p.price) || 0);
+            let d = 0;
+            if (p.discType === 'percent') d = base * (Number(p.discValue) || 0) / 100;
+            else if (p.discType === 'flat') d = Number(p.discValue) || 0;
+            if (saleOn) d = Math.max(d, base * (Number(st.salePercent) || 0) / 100);
+            d = Math.min(Math.max(d, 0), base);
+            i.unit = Math.round(base - d); i.orig = base; i.name = clean(p.name, 120);
+          }
+          for (const i of items) { const p = db.products.find(x => x && x.id === i.id); if (p) p.stock = Math.max(0, (parseInt(p.stock, 10) || 0) - i.qty); }
+        } else { unverified = true; items.forEach(i => { i.orig = i.unit; }); }
+        const total = items.reduce((a, i) => a + i.unit * i.qty, 0);
+        orig = items.reduce((a, i) => a + (i.orig || i.unit) * i.qty, 0);
         let customer;
         if (t.a) customer = { name: 'Admin', email: t.e, whatsapp: '' };
         else { const u = db.users.find(x => x.email === t.e); if (!u) return [401, { error: 'Please log in again.' }]; customer = { name: u.name, email: u.email, whatsapp: u.whatsapp || '' }; }
         const order = {
           id: 'TS-' + (Date.now().toString(36) + crypto.randomBytes(2).toString('hex')).toUpperCase(),
-          ts: Date.now(), status: 'Pending', customer, items, total,
+          ts: Date.now(), status: 'Pending', customer, items, subtotal: orig, discount: Math.max(0, orig - total), total, unverified,
           delivery, payment,
           pay: { method: clean(o.pay && o.pay.method, 40), accountName: clean(o.pay && o.pay.accountName, 80), number: clean(o.pay && o.pay.number, 60) }
         };
@@ -133,6 +155,11 @@ export function createApp({ store, env }) {
         const db = await load();
         const o = db.orders.find(x => x.id === b.id);
         if (!o) return [404, { error: 'Order not found.' }];
+        /* a rejected order gives its stock back; moving it out of Rejected takes the stock again */
+        if (Array.isArray(db.products) && !o.unverified && ((o.status === 'Rejected') !== (status === 'Rejected'))) {
+          const sign = status === 'Rejected' ? 1 : -1;
+          for (const i of o.items) { const p = db.products.find(x => x && x.id === i.id); if (p) p.stock = Math.max(0, (parseInt(p.stock, 10) || 0) + sign * i.qty); }
+        }
         o.status = status; await store.write(db);
         return { order: o };
       });
